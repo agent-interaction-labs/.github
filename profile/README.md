@@ -1,98 +1,111 @@
 # Agent Interaction Labs
 
 <p align="center">
-  <img src="assets/logo.svg" alt="AIP Logo" width="400" />
+  <img src="assets/logo.svg" alt="Agent Interaction Labs Logo" width="400" />
 </p>
 
 <p align="center">
-  <strong>A protocol for structured interaction between AI agents and websites</strong>
+  <strong>Building open protocols, zero-trust identity standards, and foundational tools for the agentic web.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/agent-interaction-labs/aip-spec">Specification</a> |
-  <a href="https://github.com/agent-interaction-labs/aipjs">Reference SDK</a> |
-  <a href="https://github.com/orgs/agent-interaction-labs/discussions">Discussions</a>
+  <a href="https://github.com/agent-interaction-labs/aida-spec">AIDA Specification</a> |
+  <a href="https://github.com/agent-interaction-labs/aixa-spec">AIXA Specification</a>
 </p>
 
 ---
 
-The Agent Interaction Protocol (AIP) is an open protocol that enables AI agents to interact with websites through structured, typed tool schemas — rather than scraping raw HTML. Websites expose what they can do (search, filter, purchase) and agents invoke those capabilities through a standardized JSON-RPC 2.0 event bus, with built-in human-in-the-loop (HITL) enforcement for high-risk actions.
+**Agent Interaction Labs** is an open-source research, engineering, and standards organization dedicated to establishing the core infrastructure for autonomous AI agents on the web. We develop standardized, secure, and verifiable protocols that enable AI agents to establish cryptographic provenance, prove their authorization chains, and interact directly with websites and applications through structured, typed tool schemas.
 
-AIP is the protocol layer beneath [WebMCP](https://webmachinelearning.github.io/webmcp). It delivers the same semantics today across all modern browsers.
+Our work bridges the fundamental gap between autonomous AI capabilities and zero-trust web security. By replacing fragile web scraping and unsecured API keys with decentralized cryptographic identity and structured agent-website execution agreements, we are paving the way for a secure, autonomous web ecosystem.
 
-## Why AIP?
+---
 
-Today, AI agents visiting websites must **scrape raw HTML** — guessing which buttons do what, parsing unstructured text, and hoping they don't accidentally place an order. AIP gives websites a standard way to declare:
+## 🌐 Our Core Protocols
 
-> *"Here's what I can do. These actions are safe (search, filter, navigate). These require human approval (add to cart, checkout). Here are the exact parameters I accept."*
+We actively maintain two foundational, open-source protocol suites. They are designed to operate as perfectly equal, interlocking pillars of the modern AI agent stack—or as powerful standalone building blocks for decentralized systems:
 
-The agent reads this declaration and interacts with the site like an API, not a web scraper.
-
-## Quick Start
-
-Add one script tag to your website:
-
-```html
-<script type="module">
-  import { AIP } from 'https://cdn.aip-spec.dev/aip.js';
-
-  const aip = new AIP({ autoInfer: true });
-  aip.start();
-  // Your page now broadcasts structured tool schemas to browser agents
-</script>
-```
-
-## Project Structure
-
-| Repo | Description |
-|---|---|
-| **[aip-spec](https://github.com/agent-interaction-labs/aip-spec)** | Protocol specification — JSON Schema, TypeScript types, spec docs |
-| **[aipjs](https://github.com/agent-interaction-labs/aipjs)** | Reference SDK — tool registry, auto-inference engine, HITL security |
-
-### SDK Packages
+1. **AIDA (Agent Identity & Delegation Attestation):** The trust layer. Defines how AI agents prove who they are, their authorization chains, and verify task execution via Ed25519 cryptography and W3C Verifiable Credentials.
+2. **AIXA (Agent Interaction & eXecution Agreement):** The execution layer. Defines how websites broadcast typed JSON-RPC tool capabilities to visiting agents and enforce Human-in-the-Loop (HITL) consent for high-risk actions.
 
 ```
-@aipjs/types      — Protocol type definitions
-@aipjs/core       — Tool registry, auto-inference from DOM, event handling
-@aipjs/security   — HITL modal, prompt injection sanitizer, audit trail
+┌────────────────────────────────────────────────────────────────────────┐
+│                        AI Agent / Browser Client                       │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+    1. PROVES IDENTITY (AIDA)       │   2. NEGOTIATES EXECUTION (AIXA)
+    aida:CcL7R8YxPZnJ...            │   Broadcasts typed JSON-RPC schemas
+    Signs HTTP requests (RFC 9421)  │   Enforces Risk-Stakes HITL consent
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         Website / Web Application                      │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
-```bash
-npm install @aipjs/core @aipjs/security
-```
+---
 
-## Protocol Features
+### 🛡️ AIDA — Agent Identity & Delegation Attestation
 
-| Feature | Description |
-|---|---|
-| **Auto-Inference** | Zero-config DOM scanning — inputs, selects, and buttons become tools automatically |
-| **Risk Classification** | Every tool is `safe` (read-only) or `high_risk` (mutation requiring HITL) |
-| **HITL Enforcement** | 4 policies: `always`, `once` per session, `delegated`, `conditional` |
-| **Agent Identity** | Agents introduce themselves; sites can allowlist or block |
-| **Rate Limiting** | Token-bucket per tool or globally |
-| **Structured Errors** | 23 error codes with retry hints, validation details |
-| **Streaming** | Partial results for large datasets |
-| **Multi-Page Sessions** | Cross-page state for search → detail → cart → checkout |
+**AIDA** solves the trust and identification layer for autonomous agents. Today, servers cannot distinguish between a legitimate, authorized AI assistant acting on behalf of a user and a malicious bot. AIDA establishes a zero-trust, blockchain-agnostic standard for cryptographic agent identity, delegation, and verification.
 
-## Relationship to WebMCP
+#### Key Architectural Highlights:
+* **Ed25519 Cryptographic Identity:** Agents generate local Ed25519 keypairs. Their public key is encoded into a permanent, verifiable `aida:` URI schema (e.g., `aida:CcL7R8YxPZnJ2YqkMoF1mBvQrWtLxU9k`).
+* **RFC 9421 HTTP Signatures:** Agents sign outgoing HTTP requests with their private key. Web servers verify these signatures using DNS TXT records (`_aida`) or `.well-known/aida` endpoints, proving control without any centralized signing authority or blockchain gas fees.
+* **Delegation & Capability Constraints:** Principals issue cryptographic grants defining precise execution scopes, spend limits, and domain constraints.
+* **W3C Verifiable Credentials (VCs):** Upon task completion, agents generate hash-chained Attestation Receipts formatted as W3C VCs, providing absolute non-repudiation of executed actions.
 
-AIP is the **polyfill layer** for [WebMCP](https://webmachinelearning.github.io/webmcp) (W3C Community Group). When native WebMCP ships in browsers, AIP implementations drop the polyfill layer while keeping the same tool registrations and schemas.
+#### AIDA Ecosystem:
+* **[AIDA Specification](https://github.com/agent-interaction-labs/aida-spec)**: The canonical JSON Schema definitions (`schema.json`), TypeScript types, and deep architectural documentation.
+* **[AIDA TypeScript SDK](https://github.com/agent-interaction-labs/aida-typescript-sdk)**: The official monorepo containing `@aida/attest` (client SDK for generating identities and signing HTTP requests) and `@aida/verify` (Express/Connect web server middleware for real-time signature verification).
+* **[AIDA Demo Harness](https://github.com/agent-interaction-labs/aida-demo)**: An end-to-end interactive simulation demonstrating an agent creating an identity, signing HTTP requests, and a live web server verifying the claims in real-time.
 
-| | WebMCP | AIP |
-|---|---|---|
-| Transport | Browser-native (planned) | `CustomEvent` (works now) |
-| Browser support | Chrome 146+ (flag) | All modern browsers |
-| Spec format | W3C CG Report | JSON Schema + TypeScript |
+---
 
-## Contributing
+### ⚙️ AIXA — Agent Interaction & eXecution Agreement
 
-We welcome contributions! See each repo's contributing guide:
+**AIXA** solves the execution and capability layer for autonomous agents. Today, agents visiting websites must scrape raw HTML, guess which DOM elements are interactive, and parse unstructured text. AIXA provides websites with a standardized, typed mechanism to broadcast exactly what capabilities they offer.
 
-- [AIP Specification](https://github.com/agent-interaction-labs/aip-spec) — protocol design, schema changes, specification docs
-- [AIP.js SDK](https://github.com/agent-interaction-labs/aipjs) — features, bug fixes, tests, documentation
+#### Key Architectural Highlights:
+* **Typed Tool Schemas:** Websites broadcast structured JSON-RPC 2.0 tool declarations (e.g., search, filter, add-to-cart, checkout) directly to visiting browser agents.
+* **Risk-Stakes HITL Enforcement:** Every tool is strictly categorized by risk. Safe read-only actions execute autonomously, while high-risk mutating actions automatically trigger standardized Human-in-the-Loop (HITL) approval flows (`always`, `once`, `delegated`, or `conditional`).
+* **Zero-Config Auto-Inference:** For legacy websites, AIXA provides powerful DOM scanning engines that automatically infer structured tool schemas from existing HTML form inputs, select dropdowns, and buttons.
+* **Streaming & Multi-Page Sessions:** Built-in support for streaming large tabular datasets and maintaining cross-page state transitions (e.g., search → product detail → cart → checkout).
 
-Schema changes must update both `schema/draft/schema.json` (canonical) and `schema/draft/schema.ts` (TypeScript). Breaking changes require a SEP (Specification Enhancement Proposal).
+#### AIXA Ecosystem:
+* **[AIXA Specification](https://github.com/agent-interaction-labs/aixa-spec)**: The canonical JSON Schema, TypeScript type definitions, and protocol architecture.
+* **[aixa.js](https://github.com/agent-interaction-labs/aixa.js)**: The official JavaScript/TypeScript reference SDK featuring tool registries, DOM auto-inference engines, and secure HITL approval modals.
 
-## About
+---
 
-Agent Interaction Labs builds open protocols and tools for the agentic web. AIP is an open source project under [Apache 2.0](https://github.com/agent-interaction-labs/aip-spec/blob/main/LICENSE).
+## 📁 Complete Repository Overview
+
+| Repository | Protocol | Focus | Description |
+|---|---|---|---|
+| **[aida-spec](https://github.com/agent-interaction-labs/aida-spec)** | AIDA | Specification | Canonical JSON Schema, TypeScript types, and core specs for Ed25519 agent identity, delegation grants, and W3C VC attestation receipts. |
+| **[aida-typescript-sdk](https://github.com/agent-interaction-labs/aida-typescript-sdk)** | AIDA | Official SDK | Unified monorepo containing `@aida/attest` (client identity & HTTP signing) and `@aida/verify` (server verification middleware). |
+| **[aida-demo](https://github.com/agent-interaction-labs/aida-demo)** | AIDA | Demonstration | Live end-to-end interactive harness simulating AIDA cryptographic verification over HTTP without hosted authorities. |
+| **[aixa-spec](https://github.com/agent-interaction-labs/aixa-spec)** | AIXA | Specification | Canonical JSON Schema, TypeScript types, and architectural specs for typed agent-website execution agreements. |
+| **[aixa.js](https://github.com/agent-interaction-labs/aixa.js)** | AIXA | Reference SDK | Official JavaScript SDK for broadcasting structured web capabilities to browser agents with zero-config DOM auto-inference. |
+
+---
+
+## 🛠️ Schema Definition & Standardization
+
+Following industry best practices established by leading open protocols like the Model Context Protocol (MCP), our protocol schemas are maintained with rigorous canonical standards:
+- **Canonical Schemas:** Every specification maintains a canonical JSON Schema (`schema/draft/schema.json`) for broad cross-language compatibility, paired with canonical TypeScript definitions (`schema/draft/schema.ts`) for developer ergonomics.
+- **Specification Enhancement Proposals (SEPs):** Significant architectural additions or breaking changes require submitting a formal SEP for community peer review before adoption into the main specification tree.
+
+---
+
+## 🤝 Community, Governance & Contributing
+
+We actively welcome contributions across all Agent Interaction Labs repositories! Whether you are proposing a new verification profile, optimizing our TypeScript SDKs, or expanding our documentation, please review the contributing guidelines within each specific repository.
+
+* **GitHub Issues & Pull Requests:** Check the `CONTRIBUTING.md` file in each repository for detailed setup instructions, testing commands, and canonical schema verification steps.
+* **Security & Vulnerability Reporting:** We maintain strict security disclosure policies. Please check the `SECURITY.md` file in each repository for direct contact details regarding vulnerability reporting.
+
+---
+
+## 📜 License
+
+All protocols, specifications, schemas, and SDKs maintained by Agent Interaction Labs are open-source and released under the **[Apache-2.0 License](https://github.com/agent-interaction-labs/aida-spec/blob/main/LICENSE)**.
